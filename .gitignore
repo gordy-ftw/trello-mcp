@@ -1,0 +1,13 @@
+node_modules/
+dist/
+
+# never commit credentials, even by accident
+.env
+.env.*
+!.env.example
+
+# editor / OS noise
+.DS_Store
+.idea/
+.vscode/
+*.log

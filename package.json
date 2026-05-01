@@ -1,0 +1,36 @@
+{
+  "name": "trello-mcp",
+  "version": "0.4.0",
+  "description": "A small, self-built MCP server that lets Claude Code (and any other MCP client) read, create, update, comment, assign, label, archive, and check off cards on your Trello boards. No third-party MCP packages.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "trello-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "scripts",
+    "README.md",
+    "LICENSE",
+    ".env.example"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "setup": "node scripts/setup.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
