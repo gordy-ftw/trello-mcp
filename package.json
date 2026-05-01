@@ -1,6 +1,6 @@
 {
   "name": "trello-mcp",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "A small, self-built MCP server that lets Claude Code (and any other MCP client) read, create, update, comment, assign, label, archive, and check off cards on your Trello boards. No third-party MCP packages.",
   "license": "MIT",
   "type": "module",

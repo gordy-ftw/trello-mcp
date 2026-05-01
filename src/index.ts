@@ -37,22 +37,38 @@ async function trelloFetch(
     json?: unknown;
   } = {},
 ): Promise<unknown> {
+  const method = init.method ?? "GET";
   const url = new URL(BASE + path);
+  // Auth always rides in the URL.
   url.searchParams.set("key", key);
   url.searchParams.set("token", token);
-  for (const [k, v] of Object.entries(init.query ?? {})) {
-    url.searchParams.set(k, v);
-  }
+
   const headers: Record<string, string> = { Accept: "application/json", ...(init.headers ?? {}) };
   let body = init.body;
+
   if (init.json !== undefined) {
+    // Caller explicitly wants a JSON body; query params (if any) still go in the URL.
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(init.json);
+    for (const [k, v] of Object.entries(init.query ?? {})) {
+      url.searchParams.set(k, v);
+    }
+  } else if ((method === "POST" || method === "PUT") && init.query && Object.keys(init.query).length > 0) {
+    // For write methods, send the params as a JSON body. Avoids the Cloudfront
+    // URI-too-long ceiling that bites long descriptions / comments.
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(init.query);
+  } else {
+    // GET / DELETE / no params: query stays on the URL.
+    for (const [k, v] of Object.entries(init.query ?? {})) {
+      url.searchParams.set(k, v);
+    }
   }
-  const res = await fetch(url, { method: init.method ?? "GET", headers, body });
+
+  const res = await fetch(url, { method, headers, body });
   const text = await res.text();
   if (!res.ok) {
-    throw new Error(`Trello ${res.status} on ${init.method ?? "GET"} ${path}: ${text}`);
+    throw new Error(`Trello ${res.status} on ${method} ${path}: ${text}`);
   }
   return text ? JSON.parse(text) : null;
 }
@@ -60,7 +76,7 @@ async function trelloFetch(
 const txt = (s: string) => ({ content: [{ type: "text" as const, text: s }] });
 const json = (v: unknown) => txt(JSON.stringify(v, null, 2));
 
-const server = new McpServer({ name: "trello-mcp", version: "0.4.0" });
+const server = new McpServer({ name: "trello-mcp", version: "0.5.0" });
 
 // ---------- read: boards / cards / members / labels ----------
 
